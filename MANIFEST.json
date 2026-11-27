@@ -1,0 +1,81 @@
+{
+  "base": "75",
+  "api": "2026.11.27.2",
+  "files": [
+    {
+      "file": ".gitattributes",
+      "bytes": 102,
+      "sha256": "96d3f5eb9817b2aeb3c138d4a29d64a843f16955032825851cae37d51e6ae1bb"
+    },
+    {
+      "file": ".gitignore",
+      "bytes": 249,
+      "sha256": "b33794f63085abbf8f029ab7435d692369f01bda65f0cc172aee05b67dea1a79"
+    },
+    {
+      "file": "README.md",
+      "bytes": 3535,
+      "sha256": "c88d7610f3885d1eeb628a7c848b065544e96a929394ab004ce5dbea5fa735da"
+    },
+    {
+      "file": "apps-script/Codigo.gs",
+      "bytes": 487342,
+      "sha256": "861e2d6c856069f49682261d8cda99219662cf96bf06512122c4f6826fbaf23c"
+    },
+    {
+      "file": "apps-script/appsscript.json",
+      "bytes": 125,
+      "sha256": "ce5635a96908ff4b76218af0fe67e582df638a092c6e98fd0898894eeaa6d073"
+    },
+    {
+      "file": "clientify/CLIENTIFY.html",
+      "bytes": 1506323,
+      "sha256": "4aa73e48b16c8aa85f04daca9d2f4d8ea3d30b2f18e59a6fcc5351d23576ac2e"
+    },
+    {
+      "file": "config.example.json",
+      "bytes": 273,
+      "sha256": "5e7b4c11f65d81c692d948bdc0a231cee18bd3f80ec5f5dfae61849c6a6c9306"
+    },
+    {
+      "file": "docs/ARQUITECTURA.md",
+      "bytes": 2146,
+      "sha256": "d916638a35ec5f775f42c974d1e1f8365772af9cc07c91a4043e48e1196062ec"
+    },
+    {
+      "file": "docs/INSTALACION.md",
+      "bytes": 5540,
+      "sha256": "3fa21e3fe277529a42be7675bbf2d268d297f363232fafda08957c9252e7fdbf"
+    },
+    {
+      "file": "docs/PRUEBAS.md",
+      "bytes": 2191,
+      "sha256": "b3ab892aafcfdd1f506bbdee40bbae550fcde0374c31d507b903229c20c23419"
+    },
+    {
+      "file": "docs/VERIFICACION.md",
+      "bytes": 1519,
+      "sha256": "0eb353b692746b0d34b2b9f3b4179297dde8d706f1ef8d786f1e1824c857b0d0"
+    },
+    {
+      "file": "package.json",
+      "bytes": 423,
+      "sha256": "67d0d97b9bdc9c62e57c7b95b0f27b926e7dcc7d660d2e56a19b1dbc4389ce55"
+    },
+    {
+      "file": "scripts/build.mjs",
+      "bytes": 2642,
+      "sha256": "cb04f2b1f2673e3b36b438c13fd4cd162c9a7335ce7e5c277e8e082c102497b8"
+    },
+    {
+      "file": "scripts/verify.mjs",
+      "bytes": 5767,
+      "sha256": "e089d6b408c177ffdc31713a8b59fa4891071069a6b406846053ed1478f91469"
+    },
+    {
+      "file": "web/interfaz.html",
+      "bytes": 1362790,
+      "sha256": "c8fd5448b2311ddb213b49bad409279fa9275802493fc314e42e15f5a61ba312"
+    }
+  ]
+}

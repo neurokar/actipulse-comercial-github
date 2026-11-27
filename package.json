@@ -1,0 +1,13 @@
+{
+  "name": "actipulse-comercial",
+  "version": "0.75.0",
+  "private": true,
+  "description": "Herramienta comercial para Clientify con servicio en Google Apps Script; distribución sin datos de operación.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node scripts/verify.mjs",
+    "build": "node scripts/build.mjs",
+    "build:local": "node scripts/build.mjs config.local.json"
+  }
+}
