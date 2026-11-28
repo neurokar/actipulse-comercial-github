@@ -1,6 +1,6 @@
 {
-  "base": "75",
-  "api": "2026.11.27.2",
+  "base": "77",
+  "api": "2026.11.27.4",
   "files": [
     {
       "file": ".gitattributes",
@@ -14,13 +14,13 @@
     },
     {
       "file": "README.md",
-      "bytes": 3535,
-      "sha256": "c88d7610f3885d1eeb628a7c848b065544e96a929394ab004ce5dbea5fa735da"
+      "bytes": 3701,
+      "sha256": "590b95da6dd852da9abe69fab92de3879808ea55750fb60b13407d479c9cce40"
     },
     {
       "file": "apps-script/Codigo.gs",
-      "bytes": 487342,
-      "sha256": "861e2d6c856069f49682261d8cda99219662cf96bf06512122c4f6826fbaf23c"
+      "bytes": 489423,
+      "sha256": "d9cf15667e78a3719f769a9c950dc4a7df65747635485af931176236b1bd9b30"
     },
     {
       "file": "apps-script/appsscript.json",
@@ -29,8 +29,8 @@
     },
     {
       "file": "clientify/CLIENTIFY.html",
-      "bytes": 1506323,
-      "sha256": "4aa73e48b16c8aa85f04daca9d2f4d8ea3d30b2f18e59a6fcc5351d23576ac2e"
+      "bytes": 1513144,
+      "sha256": "39a39de143f0428aa38d7c6f33224df4816f385ee285927a5c752d34e0a03c31"
     },
     {
       "file": "config.example.json",
@@ -54,13 +54,13 @@
     },
     {
       "file": "docs/VERIFICACION.md",
-      "bytes": 1519,
-      "sha256": "0eb353b692746b0d34b2b9f3b4179297dde8d706f1ef8d786f1e1824c857b0d0"
+      "bytes": 1838,
+      "sha256": "a38455f6295ab0eb9ff7ca0b00e4a1933760104d62ce42da8f476db61628918c"
     },
     {
       "file": "package.json",
-      "bytes": 423,
-      "sha256": "67d0d97b9bdc9c62e57c7b95b0f27b926e7dcc7d660d2e56a19b1dbc4389ce55"
+      "bytes": 429,
+      "sha256": "4e0d57da8eb6c72a8d6cf3a66b0ac8d66bd78750170301e0106d9e3eaabf795e"
     },
     {
       "file": "scripts/build.mjs",
@@ -74,8 +74,8 @@
     },
     {
       "file": "web/interfaz.html",
-      "bytes": 1362790,
-      "sha256": "c8fd5448b2311ddb213b49bad409279fa9275802493fc314e42e15f5a61ba312"
+      "bytes": 1369283,
+      "sha256": "8a77eb0f7e925ad41a9e3dcab2eeb1a22e58551e6e8cf8be4b58f8f1825d1fe0"
     }
   ]
 }

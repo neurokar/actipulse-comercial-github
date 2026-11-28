@@ -1,6 +1,6 @@
 # Herramienta comercial Actipulse
 
-Interfaz para Clientify y servicio de Google Apps Script, separados del resto de los proyectos. Basada en la entrega 75, API `2026.11.27.2`.
+Interfaz para Clientify y servicio de Google Apps Script, separados del resto de los proyectos. Basada en la entrega 77, API `2026.11.27.4`.
 
 Incluye cotizaciones y PDF, negociaciones, abonos y complementos, tracker comercial, demos, plan de trabajo, tickets y dashboard general.
 
@@ -41,7 +41,7 @@ Publica el contenido íntegro de `dist/CLIENTIFY.html` en Clientify y el de `dis
 
 ## Subir a GitHub
 
-La carpeta tiene su propio repositorio Git local, sin commits ni remoto configurado. Ejecuta estos comandos dentro de esta carpeta, nunca desde la carpeta padre:
+La carpeta tiene su propio repositorio Git. Ejecuta estos comandos dentro de esta carpeta, nunca desde la carpeta padre. Comprueba el destino con `git remote -v`.
 
 Si empiezas desde el ZIP descargado, ejecuta primero `git init -b main` dentro de la carpeta extraída.
 
@@ -49,10 +49,17 @@ Si empiezas desde el ZIP descargado, ejecuta primero `git init -b main` dentro d
 git status --short
 git add .
 git diff --cached --stat
-git commit -m "Herramienta comercial: distribución inicial sin datos"
+git commit -m "Actualizar herramienta comercial"
 ```
 
-Crea un repositorio vacío en GitHub, copia su URL y después ejecuta:
+Si `origin` ya apunta a tu repositorio de GitHub, envía la actualización:
+
+```sh
+git pull --rebase origin main
+git push origin main
+```
+
+Solo para una instalación que todavía no tiene remoto: crea un repositorio vacío en GitHub, copia su URL y ejecuta:
 
 ```sh
 git remote add origin URL_DEL_REPOSITORIO

@@ -41,7 +41,7 @@ const DEMOS_SHEET = 'Demos';
 const DASHBOARD_LAYOUT_VERSION = '2026.10.08.1';
 const TRACKER_LAYOUT_VERSION = '2026.11.17.1';
 const DASHBOARD_MAX_DATA_ROW = 5000;
-const API_VERSION = '2026.11.27.2';
+const API_VERSION = '2026.11.27.4';
 const WORK_PLAN_SHEET = 'Plan de trabajo';
 const WORK_PLAN_HEADERS = [
   'ID', 'Fecha de registro', 'Folio', 'Estado de tarea', 'Contacto', 'Correo', 'Teléfono',
@@ -1418,24 +1418,54 @@ function saveOpportunityLocked_(ss, payload, access, callback) {
       nextFollowUp: payload.nextActionDate
     });
   }
-  if (!isAutosave) { if (typeof refreshCommercialAfterSave_ === 'function') refreshCommercialAfterSave_(ss); else setupPanel_(ss, false); }
   const financeColumns = [3,4,9,10,11,19,22,23,26,27,35];
   const financeChanged = !oldOpportunity || financeColumns.some(i => String(row[i]) !== String(oldOpportunity[i]));
-  if (financeChanged && (collectionPlan || ss.getSheetByName('Cobros tracker'))) refreshCollectionProjection_(ss);
+  // Confirm the source and the CRM note independently of workbook-wide views.
+  // Another business may need reconciliation; it must not reject this save.
   SpreadsheetApp.flush();
   const clientifyNote = syncClientifyNote_(ss, payload, 'opportunity');
   sheet.getRange(savedRow, 35).setValue(clean_(payload.request));
   SpreadsheetApp.flush();
+  const reports = refreshOpportunityReports_(ss, {
+    panels: !isAutosave,
+    collections: Boolean(financeChanged && (collectionPlan || ss.getSheetByName('Cobros tracker')))
+  });
   const response = {
     ok: true,
     id: clean_(payload.id),
     folio: clean_(payload.folio),
     updated: Boolean(existingRow),
-    savedAt: now.toISOString(), request: payload.request, clientifyNote: clientifyNote
+    savedAt: now.toISOString(), request: payload.request, clientifyNote: clientifyNote,
+    projectionPending: reports.projectionPending, pendingReports: reports.pendingReports
   };
   if(typeof recordOpportunityRegistration_==='function')recordOpportunityRegistration_(ss,payload,response);
   if (typeof callback === 'string') return integrationResponse_(response, 'actipulse-negociaciones', callback);
   return postMessageResponse_(response, 'actipulse-negociaciones');
+}
+
+function refreshOpportunityReports_(ss, changes) {
+  const pending = [];
+  const run = (kind, update) => {
+    try {
+      if (typeof deferCommercialReport_ === 'function' && deferCommercialReport_(kind)) {
+        pending.push(kind);
+        return;
+      }
+      update();
+    } catch (error) {
+      pending.push(kind);
+      // Preserve a durable retry marker when the worker is available. The
+      // marker itself is best effort; the already confirmed source stays saved.
+      try { PropertiesService.getScriptProperties().setProperty('COMMERCIAL_DIRTY_' + kind, Utilities.getUuid()); } catch (_) {}
+      if (typeof console !== 'undefined' && typeof console.warn === 'function') console.warn('Actualización pendiente de ' + kind + ': ' + String(error.message || error));
+    }
+  };
+  if (changes.collections) run('COLLECTIONS', () => refreshCollectionProjection_(ss));
+  if (changes.panels) run('PANELS', () => {
+    if (typeof refreshCommercialAfterSave_ === 'function') refreshCommercialAfterSave_(ss);
+    else setupPanel_(ss, false);
+  });
+  return { projectionPending: pending.length > 0, pendingReports: pending };
 }
 
 function appendCommercialActivity_(ss, event) {
@@ -5215,9 +5245,16 @@ function opportunityMetadataUnchanged_(r,p){
   const text=(a,b)=>String(a||'').trim()===String(b||'').trim();
   return [[r[3],p.status],[r[4],p.lead?.name],[r[5],p.lead?.email],[r[6],p.lead?.phone],[r[8],p.paymentMethod],[r[10],p.currency],[r[11],p.seller?.name],[r[12],p.seller?.email],[r[17],p.notes],[r[19],p.productCategory],[r[20],p.clientify?.url],[r[21],p.clientify?.contactId],[r[22],p.productDetail],[r[31],p.nextAction||'Contactar'],[r[33],p.relatedQuoteFolio]].every(x=>text(...x))&&workDateText_(r[7])===p.expectedCloseDate&&workDateText_(r[32])===String(p.nextActionDate||'');
 }
+function opportunityCaptureContactChanged_(row,p){
+  const key=opportunityContactKey_(Object.assign({},p.clientify||{},{email:p.lead?.email,phone:p.lead?.phone}));
+  const previous=opportunityContactKey_({contactId:row[21],url:row[20],email:row[5],phone:row[6]});
+  const known=x=>Boolean(x.id||x.email||x.phone.length>=7);
+  return known(key)&&known(previous)&&!opportunityContactMatches_(row,key);
+}
 function guardOpportunityRegistration_(ss,p,old,editable){
   if(old)p.folio=String(old[2]);
   if(p.flowVersion==='2026.11.25.2'&&p.syncMode!=='autosave'&&p.request){const receipt=opportunityOperation_(ss,p.request);if(receipt){if(receipt.row[1]!==p.id||receipt.row[2]!=='registration'||receipt.row[3]!==opportunityCreationFingerprint_(p))opportunityManagementError_('La referencia ya corresponde a otro envío.','OPPORTUNITY_OPERATION_CONFLICT');if(receipt.row[4]==='Confirmado')return JSON.parse(receipt.row[6]);}}
+  if(old&&!editable&&opportunityCaptureContactChanged_(old,p))opportunityManagementError_('La captura conserva la referencia de otro contacto. Usa Registrar como negocio nuevo para conservar tus datos y generar una referencia independiente. El negocio anterior no se modificó.','OPPORTUNITY_CAPTURE_ID_CONFLICT');
   if(old&&!editable&&!opportunityMetadataUnchanged_(old,p))opportunityManagementError_('Este negocio ya está registrado. Abre su ficha con Editar negocio; el borrador no puede sustituirlo.','OPPORTUNITY_EDIT_REQUIRED');
   if((!old||editable)&&p.flowVersion==='2026.11.25.2'){
     const key=opportunityContactKey_(Object.assign({},p.clientify||{},{email:p.lead?.email,phone:p.lead?.phone}));
@@ -5578,7 +5615,7 @@ function procesarSincronizacionComercial() {
   if (!lock.tryLock(1000)) return;
   try {
     const props = PropertiesService.getScriptProperties(), ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    [['TICKETS', () => ticketRefreshDashboard_(ss)], ['PANELS', () => setupPanel_(ss, false)]].forEach(pair => {
+    [['TICKETS', () => ticketRefreshDashboard_(ss)], ['COLLECTIONS', () => refreshCollectionProjection_(ss)], ['PANELS', () => setupPanel_(ss, false)]].forEach(pair => {
       const key = 'COMMERCIAL_DIRTY_' + pair[0], marker = props.getProperty(key);
       if (!marker) return;
       try { pair[1](); if (props.getProperty(key) === marker) props.setProperty(key, ''); }
